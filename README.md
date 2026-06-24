@@ -1,89 +1,40 @@
-# ☕ Coffee Half-Life Calculator
-
-> See exactly how long caffeine stays in your system — and whether you'll actually be able to sleep tonight.
+# Coffee Half-Life Calculator
 
 **[Live Demo](https://your-username.github.io/coffee-halflife/)**
 
+I kept reading that caffeine has a half-life of around 5-6 hours, meaning if you have a coffee at 3pm you still have a meaningful amount in your system at 9pm. I wanted to actually see that — like, put in my specific coffees for the day and see the curve, see what's left at bedtime.
+
+Couldn't find a tool that did exactly that so I built one.
+
+You enter when you had coffee and how much, set your bedtime, and it shows you a graph of caffeine levels over the day. It also tells you how much you'll have in your system when you try to sleep and whether that's likely to be a problem.
+
 ---
 
-## What it does
+## How it works
 
-Enter when you had coffee and how much. The app models caffeine pharmacokinetics and shows you:
-
-- 📈 **A real-time graph** of caffeine levels in your body over the day
-- 🌙 **Bedtime analysis** — exactly how much caffeine you'll have at your planned bedtime
-- ⚡ **Current level** — mg in your bloodstream right now
-- ⏱️ **Clearance time** — when you'll drop below the sleep-safe threshold
-- 💬 **Plain-English recommendation** — should you cut off caffeine now? Push bedtime later?
-
-## Features
-
-- ☕ Add multiple coffees throughout the day — they stack correctly
-- 🔢 Built-in library of common drinks with preset mg values (coffee, espresso, energy drinks, tea, matcha...)
-- ⚗️ Custom mg entry for supplements, pre-workout, etc.
-- 🧬 Adjustable metabolism speed (fast / average / slow / pregnancy)
-- 📊 Interactive chart with hover tooltips
-- ✅ No sign-up, no tracking, runs entirely in your browser
-
-## The science
-
-Caffeine follows **first-order kinetics** — it decays exponentially over time.
+Caffeine decays exponentially with a half-life of ~5.7 hours (average — it varies a lot person to person). The model adds a ~45 minute absorption rise to peak before the decay starts. If you had multiple coffees they stack.
 
 ```
 C(t) = dose × 0.5^(t / halfLife)
 ```
 
-- **Half-life:** ~5.7 hours (average adult). Range: 1.5–9.5 hours depending on genetics, medications, and other factors.
-- **Absorption:** Caffeine peaks in plasma ~45 minutes after consumption (modeled as a linear rise).
-- **Sleep threshold:** Research suggests caffeine above ~50–100 mg reduces sleep quality for most people. The app highlights the <50 mg "sleep-safe" zone.
+The "sleep safe" zone on the chart is below 50 mg — that's roughly where most people stop noticing it. Above 100 mg at bedtime and you'll probably feel it.
 
-> ⚠️ This is an estimate. Individual metabolism varies significantly. CYP1A2 gene variants, hormonal contraceptives, smoking, and liver function all affect caffeine clearance rate.
+It's an estimate. Genetics, medications, and a bunch of other things affect how fast you actually clear caffeine. The adjustable metabolism setting helps if you know you're on the faster or slower end.
 
-## Running locally
+## Just an HTML file
+
+No install, no build step. Open `index.html` in a browser and it works. Chart.js loads from CDN.
 
 ```bash
 git clone https://github.com/your-username/coffee-halflife
-cd coffee-halflife
-open index.html   # or just double-click it
+open coffee-halflife/index.html
 ```
 
-No build step, no npm install. Pure HTML/CSS/JS + Chart.js via CDN.
+## GitHub Pages
 
-## Deploying to GitHub Pages
-
-1. Push to a GitHub repo
-2. **Settings → Pages → Source: main branch / root**
-3. Live at `https://your-username.github.io/coffee-halflife/`
-
-## Tech
-
-- **Vanilla JS** — zero frameworks
-- **[Chart.js 4](https://www.chartjs.org/)** — via CDN for the caffeine decay graph
-- **Custom chart plugins** — vertical "Now" and "Bedtime" marker lines, safe-zone fill
-
-## Caffeine reference
-
-| Drink | Caffeine |
-|-------|---------|
-| Drip coffee 8 oz | ~95 mg |
-| Drip coffee 12 oz | ~150 mg |
-| Espresso (1 shot) | ~63 mg |
-| Double latte | ~126 mg |
-| Red Bull 8.4 oz | ~80 mg |
-| Monster 16 oz | ~160 mg |
-| Matcha latte | ~70 mg |
-| Black tea 8 oz | ~47 mg |
-| Green tea 8 oz | ~28 mg |
-| Cola 12 oz | ~34 mg |
-
-## Possible improvements
-
-- [ ] Local storage to remember today's coffees across page refreshes
-- [ ] Shareable URL with encoded coffee data
-- [ ] Alarm/notification when you're approaching a safe bedtime window
-- [ ] Sensitivity quiz to personalize half-life estimate
-- [ ] Export to image / share card
+Push to a repo, go to Settings → Pages, set source to main branch / root. Done.
 
 ---
 
-MIT License · Sources: [Caffeine pharmacokinetics review (PMID 11583562)](https://pubmed.ncbi.nlm.nih.gov/11583562/)
+MIT License
