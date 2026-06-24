@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coffee Half-Life Calculator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:   #EAE0CE;
+      --paper:   #F5F0E6;
+      --ink:     #1A1714;
+      --ink-mid: #7A6C5E;
+      --rust:    #C03E1A;
+      --green:   #2D7D46;
+      --rule:    2px solid #1A1714;
+    }
+
+    body {
+      background: var(--cream);
+      color: var(--ink);
+      font-family: 'Space Grotesk', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ─────────────────────────────────────────── */
+    .site-header {
+      padding: 2.5rem 3rem 2rem;
+      border-bottom: var(--rule);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+    .header-title h1 {
+      font-size: clamp(2.8rem, 6vw, 4.5rem);
+      font-weight: 800;
+      letter-spacing: -.04em;
+      line-height: .92;
+      text-transform: uppercase;
+    }
+    .header-title p {
+      margin-top: .7rem;
+      font-size: .85rem;
+      color: var(--ink-mid);
+      font-weight: 500;
+    }
+    .header-meta { flex-shrink: 0; text-align: right; }
+    .badge {
+      display: inline-block;
+      border: var(--rule);
+      padding: .25rem .65rem;
+      font-family: 'Space Mono', monospace;
+      font-size: .68rem;
+      font-weight: 700;
+      background: var(--paper);
+    }
+    .badge-sub {
+      display: block;
+      font-size: .7rem;
+      color: var(--ink-mid);
+      margin-top: .4rem;
+      font-family: 'Space Mono', monospace;
+    }
+
+    /* ── MAIN ────────────────────────────────────────────── */
+    .main { padding: 2.5rem 3rem; max-width: 1020px; }
+
+    /* ── INPUT GRID ──────────────────────────────────────── */
+    .input-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: var(--rule);
+      margin-bottom: 2rem;
+    }
+    .input-section {
+      padding: 1.5rem 1.75rem;
+      background: var(--paper);
+    }
+    .input-section + .input-section {
+      border-left: var(--rule);
+    }
+
+    /* ── FORM LABELS / FIELDS ────────────────────────────── */
+    .field-label {
+      font-size: .63rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--ink-mid);
+      display: block;
+      margin-bottom: .35rem;
+    }
+    .field-group { margin-bottom: 1rem; }
+    .field-group:last-child { margin-bottom: 0; }
+
+    input[type=time],
+    input[type=number],
+    select {
+      width: 100%;
+      border: var(--rule);
+      background: var(--cream);
+      padding: .6rem .8rem;
+      font-family: 'Space Mono', monospace;
+      font-size: .88rem;
+      color: var(--ink);
+      outline: none;
+      border-radius: 0;
+      appearance: none;
+      -webkit-appearance: none;
+      transition: background .12s;
+    }
+    input:focus, select:focus { background: #fff; }
+    input[type=number] { -moz-appearance: textfield; }
+    input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .75rem;
+    }
+
+    /* ── COFFEE LIST ─────────────────────────────────────── */
+    .section-label {
+      font-size: .63rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--ink-mid);
+      margin-bottom: .6rem;
+    }
+
+    .coffee-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: .85rem;
+    }
+    .coffee-table th {
+      text-align: left;
+      font-size: .6rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--ink-mid);
+      padding: .4rem 0;
+      border-bottom: 1px solid rgba(26,23,20,.2);
+    }
+    .coffee-table th:last-child { text-align: right; }
+    .coffee-table td {
+      padding: .55rem 0;
+      font-size: .85rem;
+      border-bottom: 1px solid rgba(26,23,20,.1);
+      vertical-align: middle;
+    }
+    .coffee-table tr:last-child td { border-bottom: none; }
+    .td-name { font-weight: 600; }
+    .td-time {
+      font-family: 'Space Mono', monospace;
+      font-size: .78rem;
+      color: var(--ink-mid);
+    }
+    .td-mg {
+      font-family: 'Space Mono', monospace;
+      font-size: .82rem;
+      font-weight: 700;
+      text-align: right;
+      padding-right: .5rem;
+    }
+    .td-del { text-align: right; }
+    .btn-del {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: .8rem;
+      color: var(--ink-mid);
+      padding: .15rem .3rem;
+      font-family: 'Space Grotesk', sans-serif;
+      transition: color .12s;
+    }
+    .btn-del:hover { color: var(--rust); }
+
+    .empty-state {
+      font-size: .82rem;
+      color: var(--ink-mid);
+      padding: .75rem 0;
+      font-style: italic;
+      font-family: 'Space Mono', monospace;
+    }
+
+    /* ── ADD COFFEE FORM ─────────────────────────────────── */
+    .add-form { border-top: 1px solid rgba(26,23,20,.2); padding-top: .85rem; }
+    .add-form-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .6rem;
+      margin-bottom: .6rem;
+    }
+    .btn-add {
+      width: 100%;
+      border: var(--rule);
+      background: transparent;
+      padding: .55rem 1rem;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: .8rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--ink);
+      cursor: pointer;
+      border-radius: 0;
+      transition: background .12s, color .12s;
+    }
+    .btn-add:hover { background: var(--ink); color: var(--cream); }
+
+    /* ── CUSTOM MG FIELD ─────────────────────────────────── */
+    .custom-mg-row {
+      margin-bottom: .6rem;
+    }
+
+    /* ── CALCULATE BUTTON ────────────────────────────────── */
+    .btn-calculate {
+      width: 100%;
+      border: var(--rule);
+      background: var(--ink);
+      color: var(--cream);
+      padding: .9rem 1rem;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: .85rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 0;
+      margin-top: 1.25rem;
+      transition: background .12s, border-color .12s;
+    }
+    .btn-calculate:hover {
+      background: var(--rust);
+      border-color: var(--rust);
+    }
+
+    /* ── CHART SECTION ───────────────────────────────────── */
+    .chart-section {
+      border: var(--rule);
+      background: var(--paper);
+      margin-bottom: 0;
+    }
+    .chart-header {
+      padding: 1rem 1.5rem;
+      border-bottom: var(--rule);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .chart-title {
+      font-size: .63rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--ink-mid);
+    }
+    .chart-legend {
+      display: flex;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+    .leg-item {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      font-size: .7rem;
+      color: var(--ink-mid);
+      font-family: 'Space Mono', monospace;
+    }
+    .leg-line {
+      width: 18px; height: 2px;
+      flex-shrink: 0;
+    }
+    .leg-line.dashed {
+      border-top: 2px dashed;
+      height: 0;
+    }
+    .chart-body { padding: 1.25rem 1.5rem 1.5rem; }
+    .chart-wrap { position: relative; height: 260px; }
+
+    /* ── STATS ROW ───────────────────────────────────────── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border: var(--rule);
+      border-top: none;
+      background: var(--paper);
+      margin-bottom: 1.5rem;
+    }
+    .stat-cell {
+      padding: 1.2rem 1.5rem;
+      border-right: var(--rule);
+    }
+    .stat-cell:last-child { border-right: none; }
+    .stat-label-sm {
+      font-size: .6rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--ink-mid);
+      margin-bottom: .4rem;
+    }
+    .stat-value {
+      font-family: 'Space Mono', monospace;
+      font-size: 1.7rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .stat-unit {
+      font-size: .7rem;
+      color: var(--ink-mid);
+      margin-top: .3rem;
+      font-family: 'Space Mono', monospace;
+    }
+    .col-ok   { color: var(--green); }
+    .col-warn { color: #A06820; }
+    .col-bad  { color: var(--rust); }
+    .col-ink  { color: var(--ink); }
+
+    /* ── RECOMMENDATION ──────────────────────────────────── */
+    .rec-block {
+      border: var(--rule);
+      border-left: 4px solid var(--ink);
+      padding: 1.1rem 1.3rem;
+      background: var(--paper);
+      margin-bottom: 2rem;
+    }
+    .rec-block.ok   { border-left-color: var(--green); }
+    .rec-block.warn { border-left-color: #A06820; }
+    .rec-block.bad  { border-left-color: var(--rust); }
+
+    .rec-heading {
+      font-size: .72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: .5rem;
+    }
+    .rec-text {
+      font-size: .84rem;
+      color: var(--ink-mid);
+      line-height: 1.65;
+    }
+    .rec-text strong { color: var(--ink); }
+
+    /* ── REFERENCE TABLE ─────────────────────────────────── */
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 2rem;
+    }
+    .ref-table th {
+      text-align: left;
+      font-size: .6rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--ink-mid);
+      padding: .5rem .75rem;
+      border-bottom: var(--rule);
+      background: var(--paper);
+    }
+    .ref-table td {
+      padding: .55rem .75rem;
+      font-size: .82rem;
+      border-bottom: 1px solid rgba(26,23,20,.1);
+    }
+    .ref-table tr:last-child td { border-bottom: none; }
+    .ref-table .td-mg {
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+    }
+    .ref-table .td-note {
+      font-size: .75rem;
+      color: var(--ink-mid);
+    }
+    .ref-wrap {
+      border: var(--rule);
+      background: var(--paper);
+    }
+
+    /* ── SCIENCE NOTE ────────────────────────────────────── */
+    .science-note {
+      border: var(--rule);
+      border-left: 4px solid var(--ink);
+      padding: 1rem 1.25rem;
+      background: var(--paper);
+      margin-bottom: 2rem;
+      font-size: .8rem;
+      color: var(--ink-mid);
+      line-height: 1.65;
+    }
+    .science-note strong { color: var(--ink); }
+
+    /* ── FOOTER ──────────────────────────────────────────── */
+    footer {
+      border-top: var(--rule);
+      padding: 1.1rem 3rem;
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+      font-size: .72rem;
+      color: var(--ink-mid);
+    }
+    footer a {
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    footer a:hover { color: var(--rust); }
+
+    /* ── HIDDEN ──────────────────────────────────────────── */
+    [hidden] { display: none !important; }
+
+    /* ── RESPONSIVE ──────────────────────────────────────── */
+    @media (max-width: 700px) {
+      .site-header { padding: 1.5rem 1.25rem; flex-wrap: wrap; }
+      .header-meta { display: none; }
+      .main { padding: 1.5rem 1.25rem; }
+      .input-grid { grid-template-columns: 1fr; }
+      .input-section + .input-section { border-left: none; border-top: var(--rule); }
+      .stats-row { grid-template-columns: 1fr 1fr; }
+      .stat-cell:nth-child(2) { border-right: none; }
+      .stat-cell:nth-child(3) { border-top: var(--rule); }
+      .form-row-2 { grid-template-columns: 1fr; }
+      .add-form-fields { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ────────────────────────────────────────────────── -->
+<header class="site-header">
+  <div class="header-title">
+    <h1>Coffee<br>Half-Life</h1>
+    <p>See exactly how long caffeine stays in your system.</p>
+  </div>
+  <div class="header-meta">
+    <span class="badge">t½ = 5.7 h</span>
+    <span class="badge-sub">first-order kinetics</span>
+  </div>
+</header>
+
+<!-- ── MAIN ──────────────────────────────────────────────────── -->
+<main class="main">
+
+  <!-- Input grid -->
+  <div class="input-grid">
+
+    <!-- Left: coffees -->
+    <div class="input-section">
+      <div class="section-label">Your coffees today</div>
+
+      <table class="coffee-table" id="coffeeTable">
+        <thead>
+          <tr>
+            <th>Drink</th>
+            <th>Time</th>
+            <th style="text-align:right">mg</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="coffeeBody">
+          <tr id="emptyRow">
+            <td colspan="4" class="empty-state">No coffees added yet.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="add-form">
+        <div class="add-form-fields">
+          <div>
+            <label class="field-label">Time</label>
+            <input type="time" id="coffeeTime">
+          </div>
+          <div>
+            <label class="field-label">Drink</label>
+            <select id="drinkType" onchange="onDrinkChange()">
+              <option value="95">Drip coffee (8 oz)</option>
+              <option value="150">Drip coffee (12 oz)</option>
+              <option value="63">Espresso (1 shot)</option>
+              <option value="126">Double espresso</option>
+              <option value="80">Energy drink (8 oz)</option>
+              <option value="160">Monster (16 oz)</option>
+              <option value="70">Matcha latte (8 oz)</option>
+              <option value="47">Black tea (8 oz)</option>
+              <option value="28">Green tea (8 oz)</option>
+              <option value="34">Cola (12 oz)</option>
+              <option value="custom">Custom…</option>
+            </select>
+          </div>
+        </div>
+        <div class="custom-mg-row" id="customMgRow" hidden>
+          <label class="field-label">Caffeine (mg)</label>
+          <input type="number" id="customMg" placeholder="e.g. 200" min="1" max="2000">
+        </div>
+        <button class="btn-add" onclick="addCoffee()">+ Add coffee</button>
+      </div>
+    </div>
+
+    <!-- Right: schedule -->
+    <div class="input-section">
+      <div class="section-label">Schedule</div>
+
+      <div class="form-row-2">
+        <div class="field-group">
+          <label class="field-label">Current time</label>
+          <input type="time" id="nowTime">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Bedtime</label>
+          <input type="time" id="bedTime">
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Metabolism speed</label>
+        <select id="metabolism">
+          <option value="5.7">Average — half-life ≈ 5.7 h</option>
+          <option value="4.0">Fast — half-life ≈ 4 h</option>
+          <option value="7.5">Slow — half-life ≈ 7.5 h</option>
+          <option value="9.5">Very slow / pregnancy — ≈ 9.5 h</option>
+        </select>
+      </div>
+
+      <button class="btn-calculate" onclick="calculate()">Calculate →</button>
+    </div>
+
+  </div><!-- /input-grid -->
+
+  <!-- Chart (hidden until calculated) -->
+  <div id="chartSection" hidden>
+    <div class="chart-section">
+      <div class="chart-header">
+        <span class="chart-title">Caffeine level over time (mg)</span>
+        <div class="chart-legend">
+          <div class="leg-item">
+            <div class="leg-line" style="background:var(--ink)"></div>
+            Caffeine
+          </div>
+          <div class="leg-item">
+            <div class="leg-line dashed" style="border-color:#5B8FD4"></div>
+            Now
+          </div>
+          <div class="leg-item">
+            <div class="leg-line dashed" style="border-color:#8B6BAE"></div>
+            Bedtime
+          </div>
+          <div class="leg-item">
+            <div class="leg-line" style="background:rgba(45,125,70,.25); height:10px; width:24px;"></div>
+            Safe zone
+          </div>
+        </div>
+      </div>
+      <div class="chart-body">
+        <div class="chart-wrap">
+          <canvas id="chart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats row -->
+    <div class="stats-row">
+      <div class="stat-cell">
+        <div class="stat-label-sm">Right now</div>
+        <div class="stat-value" id="statNow">—</div>
+        <div class="stat-unit">mg in system</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label-sm">At bedtime</div>
+        <div class="stat-value" id="statBed">—</div>
+        <div class="stat-unit">mg remaining</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label-sm">Time to &lt;50 mg</div>
+        <div class="stat-value col-ink" id="statClear">—</div>
+        <div class="stat-unit">hours from now</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label-sm">Today's peak</div>
+        <div class="stat-value col-ink" id="statPeak">—</div>
+        <div class="stat-unit">max mg reached</div>
+      </div>
+    </div>
+
+    <!-- Recommendation -->
+    <div class="rec-block" id="recBlock">
+      <div class="rec-heading" id="recHeading"></div>
+      <div class="rec-text" id="recText"></div>
+    </div>
+  </div><!-- /chartSection -->
+
+  <!-- Science note -->
+  <div class="science-note">
+    <strong>How this works:</strong>
+    Caffeine follows first-order kinetics — exponential decay with a half-life of ~5.7 h on average
+    (range: 1.5–9.5 h depending on genetics, medications, and liver function).
+    The model adds a ~45-minute absorption rise to peak plasma concentration before decay begins.
+    Results are estimates. Your actual clearance rate may differ.
+  </div>
+
+  <!-- Reference table -->
+  <div class="section-label">Common caffeine amounts</div>
+  <div class="ref-wrap">
+    <table class="ref-table">
+      <thead>
+        <tr>
+          <th>Drink</th>
+          <th>Caffeine</th>
+          <th class="td-note">Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Drip coffee 8 oz</td><td class="td-mg">~95 mg</td><td class="td-note">Standard American coffee</td></tr>
+        <tr><td>Drip coffee 12 oz</td><td class="td-mg">~150 mg</td><td class="td-note">Medium or large cup</td></tr>
+        <tr><td>Espresso 1 shot</td><td class="td-mg">~63 mg</td><td class="td-note">Less caffeine than drip per oz</td></tr>
+        <tr><td>Double latte / flat white</td><td class="td-mg">~126 mg</td><td class="td-note">2 shots espresso</td></tr>
+        <tr><td>Energy drink 8 oz</td><td class="td-mg">~80 mg</td><td class="td-note">e.g. Red Bull 8.4 oz</td></tr>
+        <tr><td>Monster 16 oz</td><td class="td-mg">~160 mg</td><td class="td-note">Full can</td></tr>
+        <tr><td>Matcha latte 8 oz</td><td class="td-mg">~70 mg</td><td class="td-note">L-theanine smooths the curve</td></tr>
+        <tr><td>Black tea 8 oz</td><td class="td-mg">~47 mg</td><td class="td-note">Roughly half of drip coffee</td></tr>
+        <tr><td>Cola 12 oz</td><td class="td-mg">~34 mg</td><td class="td-note">Diet versions similar</td></tr>
+        <tr><td>Pre-workout</td><td class="td-mg">150–300 mg</td><td class="td-note">Check your label</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</main>
+
+<!-- ── FOOTER ─────────────────────────────────────────────────── -->
+<footer>
+  <span>Coffee Half-Life</span>
+  <a href="https://github.com/" target="_blank">GitHub ↗</a>
+  <span>For informational purposes · Individual metabolism varies</span>
+</footer>
+
+<!-- ── SCRIPT ──────────────────────────────────────────────────── -->
+<script>
+// ── Constants ─────────────────────────────────────────────────
+const ABSORPTION_H = 0.75; // 45 min to peak
+
+// ── Init time defaults ─────────────────────────────────────────
+(function() {
+  const now  = new Date();
+  const pad  = n => String(n).padStart(2,'0');
+  const hhmm = (h,m) => `${pad(h)}:${pad(m)}`;
+  document.getElementById('nowTime').value    = hhmm(now.getHours(), now.getMinutes());
+  document.getElementById('coffeeTime').value = hhmm(now.getHours(), now.getMinutes());
+  document.getElementById('bedTime').value    = '23:00';
+})();
+
+// ── Data ──────────────────────────────────────────────────────
+let coffees = [];
+let chartInst = null;
+
+const DRINK_NAMES = {
+  '95':'Drip coffee','150':'Drip coffee (L)','63':'Espresso',
+  '126':'Double espresso','80':'Energy drink','160':'Monster',
+  '70':'Matcha latte','47':'Black tea','28':'Green tea','34':'Cola'
+};
+
+// ── Helpers ───────────────────────────────────────────────────
+function timeToH(str) {
+  const [h,m] = str.split(':').map(Number);
+  return h + m/60;
+}
+function hToAMPM(h) {
+  h = ((h % 24) + 24) % 24;
+  const hh = Math.floor(h), mm = Math.round((h-hh)*60);
+  const pad = n => String(n).padStart(2,'0');
+  const ampm = hh < 12 ? 'AM' : 'PM';
+  const disp = hh === 0 ? 12 : hh > 12 ? hh-12 : hh;
+  return `${disp}:${pad(mm)} ${ampm}`;
+}
+function fmtMg(v) { return v < 1 ? '<1' : Math.round(v).toString(); }
+
+// ── Coffee pharmacokinetics ───────────────────────────────────
+function mgAt(dose, drinkH, evalH, halfLife) {
+  const t = evalH - drinkH;
+  if (t < 0) return 0;
+  if (t < ABSORPTION_H) return dose * (t / ABSORPTION_H); // rising
+  return dose * Math.pow(0.5, (t - ABSORPTION_H) / halfLife);
+}
+function totalMg(evalH, halfLife) {
+  return coffees.reduce((s,c) => s + mgAt(c.mg, c.time, evalH, halfLife), 0);
+}
+
+// ── Coffee list UI ────────────────────────────────────────────
+function renderList() {
+  const tbody = document.getElementById('coffeeBody');
+  const empty = document.getElementById('emptyRow');
+
+  // Remove old rows except empty placeholder
+  [...tbody.querySelectorAll('tr.coffee-row')].forEach(r => r.remove());
+
+  if (coffees.length === 0) {
+    empty.hidden = false;
+    return;
+  }
+  empty.hidden = true;
+
+  coffees.forEach((c,i) => {
+    const tr = document.createElement('tr');
+    tr.className = 'coffee-row';
+    tr.innerHTML = `
+      <td class="td-name">${c.name}</td>
+      <td class="td-time">${hToAMPM(c.time)}</td>
+      <td class="td-mg">${c.mg}</td>
+      <td class="td-del"><button class="btn-del" onclick="removeCoffee(${i})">✕</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function addCoffee() {
+  const timeStr = document.getElementById('coffeeTime').value;
+  const sel     = document.getElementById('drinkType').value;
+  if (!timeStr) { alert('Select a time.'); return; }
+
+  let mg, name;
+  if (sel === 'custom') {
+    mg = parseFloat(document.getElementById('customMg').value);
+    if (!mg || mg <= 0) { alert('Enter a valid mg amount.'); return; }
+    name = `Custom (${mg} mg)`;
+  } else {
+    mg   = parseFloat(sel);
+    name = DRINK_NAMES[sel] || 'Coffee';
+  }
+
+  coffees.push({ time: timeToH(timeStr), mg, name });
+  coffees.sort((a,b) => a.time - b.time);
+  renderList();
+}
+
+function removeCoffee(i) {
+  coffees.splice(i,1);
+  renderList();
+}
+
+function onDrinkChange() {
+  document.getElementById('customMgRow').hidden =
+    document.getElementById('drinkType').value !== 'custom';
+}
+
+// ── Calculate ─────────────────────────────────────────────────
+function calculate() {
+  if (coffees.length === 0) { alert('Add at least one coffee first.'); return; }
+
+  const nowH    = timeToH(document.getElementById('nowTime').value);
+  const bedH    = timeToH(document.getElementById('bedTime').value);
+  const halfL   = parseFloat(document.getElementById('metabolism').value);
+
+  // x-axis: first coffee - 0.5h to first coffee + 18h
+  const x0   = Math.max(0, coffees[0].time - 0.5);
+  const x1   = coffees[0].time + 18;
+  const STEP = 0.25;
+
+  const labels = [], data = [];
+  let peak = 0;
+  for (let h = x0; h <= x1; h += STEP) {
+    const mg = Math.max(0, totalMg(h, halfL));
+    labels.push(h);
+    data.push(mg);
+    if (mg > peak) peak = mg;
+  }
+
+  const nowMg = Math.max(0, totalMg(nowH, halfL));
+  // handle crossing midnight for bedtime
+  const bedHadj = bedH < coffees[0].time ? bedH + 24 : bedH;
+  const bedMg   = Math.max(0, totalMg(bedHadj, halfL));
+
+  // time to clear
+  let clearH = null;
+  for (let h = nowH; h <= x1 + 12; h += STEP) {
+    if (totalMg(h, halfL) < 50) { clearH = h; break; }
+  }
+
+  // ── Stats ──
+  const setVal = (id, val, cls) => {
+    const el = document.getElementById(id);
+    el.textContent = fmtMg(val);
+    el.className   = 'stat-value ' + cls;
+  };
+  const mgClass = v => v > 150 ? 'col-bad' : v > 75 ? 'col-warn' : 'col-ok';
+  setVal('statNow',  nowMg, mgClass(nowMg));
+  setVal('statBed',  bedMg, mgClass(bedMg));
+  document.getElementById('statPeak').textContent  = fmtMg(peak);
+  document.getElementById('statClear').textContent =
+    clearH === null ? '>18 h' : clearH <= nowH ? 'Now' : (clearH - nowH).toFixed(1) + ' h';
+
+  // ── Recommendation ──
+  const rec   = document.getElementById('recBlock');
+  const head  = document.getElementById('recHeading');
+  const body  = document.getElementById('recText');
+  const bedStr = hToAMPM(bedH);
+  if (bedMg > 150) {
+    rec.className   = 'rec-block bad';
+    head.textContent = 'Significant sleep disruption likely';
+    body.innerHTML  = `<strong>${fmtMg(bedMg)} mg</strong> at ${bedStr} will make falling asleep difficult and reduce slow-wave sleep. Stop caffeine now and consider shifting bedtime later.`;
+  } else if (bedMg > 75) {
+    rec.className   = 'rec-block warn';
+    head.textContent = 'Mild to moderate effect on sleep';
+    body.innerHTML  = `<strong>${fmtMg(bedMg)} mg</strong> at ${bedStr}. Most people can sleep, but expect longer sleep onset and lighter sleep — especially if you're sensitive.`;
+  } else if (bedMg > 30) {
+    rec.className   = 'rec-block warn';
+    head.textContent = 'Trace effects — probably fine';
+    body.innerHTML  = `<strong>${fmtMg(bedMg)} mg</strong> at ${bedStr}. Unlikely to affect most people, but light sleepers may notice it. You're close to clear.`;
+  } else {
+    rec.className   = 'rec-block ok';
+    head.textContent = 'You\'re clear — sleep well';
+    body.innerHTML  = `<strong>${fmtMg(bedMg)} mg</strong> at ${bedStr}. Well below any threshold for sleep disruption. Enjoy the coffee.`;
+  }
+
+  // ── Chart ──
+  document.getElementById('chartSection').hidden = false;
+  const ctx = document.getElementById('chart').getContext('2d');
+  if (chartInst) chartInst.destroy();
+
+  // Ink gradient fill
+  const grad = ctx.createLinearGradient(0, 0, 0, 260);
+  grad.addColorStop(0,   'rgba(26,23,20,.18)');
+  grad.addColorStop(0.7, 'rgba(26,23,20,.04)');
+  grad.addColorStop(1,   'rgba(26,23,20,0)');
+
+  // Custom plugins
+  const vertLines = {
+    id: 'vertLines',
+    afterDraw(chart) {
+      const { ctx: c, scales: {x, y} } = chart;
+      const draw = (hVal, color, label) => {
+        if (hVal < x0 || hVal > x1) return;
+        const xPx = x.getPixelForValue(hVal);
+        c.save();
+        c.strokeStyle = color;
+        c.lineWidth   = 1.5;
+        c.setLineDash([5, 4]);
+        c.beginPath(); c.moveTo(xPx, y.top); c.lineTo(xPx, y.bottom); c.stroke();
+        c.setLineDash([]);
+        c.fillStyle   = color;
+        c.font        = '600 10px Space Grotesk, sans-serif';
+        c.textAlign   = 'center';
+        c.fillText(label, xPx, y.top - 6);
+        c.restore();
+      };
+      draw(nowH,    '#5B8FD4', 'NOW');
+      draw(bedHadj, '#8B6BAE', 'BED');
+    }
+  };
+
+  const safeZone = {
+    id: 'safeZone',
+    beforeDraw(chart) {
+      const { ctx: c, scales: {x, y}, chartArea } = chart;
+      const safeY = y.getPixelForValue(50);
+      c.save();
+      c.fillStyle = 'rgba(45,125,70,.1)';
+      c.fillRect(chartArea.left, safeY, chartArea.width, chartArea.bottom - safeY);
+      // label
+      c.fillStyle = 'rgba(45,125,70,.5)';
+      c.font      = '10px Space Mono, monospace';
+      c.textAlign = 'right';
+      c.fillText('< 50 mg', chartArea.right - 4, safeY - 4);
+      c.restore();
+    }
+  };
+
+  chartInst = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        data,
+        borderColor:     'rgba(26,23,20,.85)',
+        borderWidth:     2,
+        backgroundColor: grad,
+        fill:            true,
+        tension:         0.4,
+        pointRadius:     0,
+        pointHoverRadius: 4,
+        pointHoverBackgroundColor: 'var(--ink)',
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#F5F0E6',
+          borderColor:     'rgba(26,23,20,.3)',
+          borderWidth:     1,
+          titleColor:      '#1A1714',
+          bodyColor:       '#7A6C5E',
+          padding:         10,
+          callbacks: {
+            title: items => hToAMPM(items[0].label),
+            label: item  => ` ${fmtMg(item.raw)} mg caffeine`,
+          }
+        }
+      },
+      scales: {
+        x: {
+          type: 'linear',
+          min: x0, max: x1,
+          ticks: {
+            color:         '#7A6C5E',
+            font:          { family: 'Space Mono', size: 10 },
+            callback:      v => hToAMPM(v),
+            maxTicksLimit: 8,
+            stepSize:      2,
+          },
+          grid:   { color: 'rgba(26,23,20,.06)' },
+          border: { color: 'rgba(26,23,20,.25)' },
+        },
+        y: {
+          min: 0,
+          ticks: {
+            color: '#7A6C5E',
+            font:  { family: 'Space Mono', size: 10 },
+            callback: v => v + ' mg',
+          },
+          grid:   { color: 'rgba(26,23,20,.06)' },
+          border: { color: 'rgba(26,23,20,.25)' },
+        }
+      }
+    },
+    plugins: [vertLines, safeZone]
+  });
+}
+</script>
+</body>
+</html>
